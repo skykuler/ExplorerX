@@ -1,0 +1,142 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- v1.4.7（F-018）：net6.0-windows → net8.0-windows（运行时要求见变更说明；RollForward=Major 保留） -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <Platforms>x64</Platforms>
+    <DebugType>embedded</DebugType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>Assets\Image\Icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SignAssembly>False</SignAssembly>
+    <LangVersion>latest</LangVersion>
+    <!-- v0.4（ExplorerX）：侧栏头部「折叠全部」按钮改为「收起侧栏」抽屉按钮，版本号 0.4.0（AssemblyName 保持 ExplorerX，交付 exe 改名） -->
+    <Version>0.4.0</Version>
+    <AssemblyVersion>0.4.0.0</AssemblyVersion>
+    <FileVersion>0.4.0.0</FileVersion>
+    <SelfContained>false</SelfContained>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <!-- 仅按 Configuration 判断：命令行 dotnet publish 不显式传 /p:Platform 时默认 AnyCPU，
+       若 Condition 带 |x64 会导致 PublishReadyToRun/ RID 静默失效（产物退回纯 IL，无任何警告） -->
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- ReadyToRun：发布时预编译主要程序集为本地机器码，
+         削减冷启动 JIT（对"开机后第一次双击"的启动卡顿最有效，EDR 环境下 JIT+钩子开销被放大）。
+         代价是发布产物体积增大约 40-60%；运行期性能不变 -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="build\**" />
+    <EmbeddedResource Remove="build\**" />
+    <None Remove="build\**" />
+    <Page Remove="build\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\Image\Icon.ico" />
+    <None Remove="Assets\Image\Icon.png" />
+    <None Remove="Assets\LogConfig.xml" />
+    <None Remove="Assets\Image\Computer.png" />
+    <None Remove="Assets\Image\Network.png" />
+    <None Remove="Assets\Settings.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Image\Icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\Image\Icon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Image\Computer.png" />
+    <Resource Include="Assets\Image\Network.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\Config\Log.xml" />
+    <EmbeddedResource Include="Assets\Config\Settings.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 单元测试项目（ExplorerX.Tests）需要访问 internal 类型的纯逻辑成员 -->
+    <InternalsVisibleTo Include="ExplorerX.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- v1.4.7（F-018 net8 升级配套 + .NET 9 兼容返工）：Lib.Harmony 2.2.2 → 2.4.3。
+         · 2.2.2 在 net8 目标 + .NET 9 运行时打 WPF OleDropTarget 补丁触发 CLR 内部错误 0x80131506（启动即崩）；
+         · 2.3.3/2.3.6/2.4.3/3.0.0-rc.11 在 .NET 9 上仍失败（2.3.3 LocalBuilder 抽象类；2.3.6+ 的 Harmony
+           共享状态序列化依赖 BinaryFormatter，而 .NET 9 已移除 → PlatformNotSupportedException）；
+         · .NET 8 运行时下 2.4.3 补丁正常生效（实机探针验证）；.NET 9+ 由 DataObjectContent 跳过补丁、
+           MainWindow/FileListView 走内置降级拖放路径（见 DataObjectContent.DragDropPatchAvailable）。 -->
+    <PackageReference Include="Lib.Harmony" Version="2.4.3" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="6.0.36" />
+    <!-- v1.4.7（F-019）：CVE-2025-6965（SQLite < 3.50.2，SQLitePCLRaw ≤ 2.1.11 受影响）：显式提升原生 sqlite 绑定 -->
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
+    <PackageReference Include="NLog" Version="5.0.4" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="6.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\External\HandyControl\HandyControl.csproj" />
+    <ProjectReference Include="..\External\SVGImage\SharpSvgImage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="AssemblyInfo.cs">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="Assets\Embedded.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Embedded.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Strings\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Views\Controls\FilePreview\TextPreviewPopup.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Assets\Embedded.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Embedded.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Strings\Resources.en.resx">
+      <DependentUpon>Resources.resx</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Strings\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="View\Controls\FilePreview\ImagePreviewPopup.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Update="Views\Controls\FilePreview\TextPreviewPopup.xaml">
+      <XamlRuntime>$(DefaultXamlRuntime)</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Controls\Virtualizing\GridDetailsView.xaml">
+      <XamlRuntime>$(DefaultXamlRuntime)</XamlRuntime>
+    </Page>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,298 @@
+﻿<Window
+    x:Class="ExplorerX.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:u="clr-namespace:ExplorerX.Utils"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:hc="https://handyorg.github.io/handycontrol"
+    xmlns:controls="clr-namespace:ExplorerX.Views.Controls"
+    xmlns:v="clr-namespace:ExplorerX.Views"
+    xmlns:m="clr-namespace:ExplorerX.Models"
+    mc:Ignorable="d" d:DataContext="{d:DesignInstance v:MainWindow}" d:DesignWidth="1920" d:DesignHeight="1080"
+    Title="ExplorerX" Background="{DynamicResource WindowBackgroundBrush}" WindowStartupLocation="Manual" PreviewMouseDown="MainWindow_OnPreviewMouseDown"
+    Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0" AllowDrop="True" WindowStyle="SingleBorderWindow" Icon="../Assets/Image/Icon.png">
+
+    <Window.Resources>
+        <!-- v0.2：侧栏树节点 —— 悬停 accent 7% 淡底；选中 accent 12% 淡底 + 行左缘 3px 强调色圆角竖条（仿 Win11 NavigationView） -->
+        <Style x:Key="SidebarTreeViewItemStyle" TargetType="TreeViewItem" BasedOn="{StaticResource TreeViewItemBaseStyle}">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+            <Setter Property="hc:BorderElement.CornerRadius" Value="6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeViewItem">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition MinHeight="{StaticResource DefaultControlHeight}"/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <Border x:Name="Bd" Margin="3,1,3,0" CornerRadius="{Binding Path=(hc:BorderElement.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}" BorderBrush="Transparent" BorderThickness="1" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="true">
+                                <DockPanel LastChildFill="True" Margin="{Binding Converter={StaticResource TreeViewItemMarginConverter}, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ToggleButton x:Name="Expander" ClickMode="Press" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource ExpandCollapseToggleStyle}"/>
+                                    <ContentPresenter VerticalAlignment="Center" x:Name="PART_Header" ContentSource="Header" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                </DockPanel>
+                            </Border>
+                            <!-- 选中左缘强调条（圆角胶囊，随行高伸缩；不参与命中测试） -->
+                            <Border x:Name="selectionBar" Grid.Row="0" Width="3" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="1,6,0,6" CornerRadius="1.5" Background="{DynamicResource PrimaryBrush}" Visibility="Collapsed" IsHitTestVisible="False"/>
+                            <ItemsPresenter x:Name="ItemsHost" Grid.Row="1"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="false">
+                                <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                            <Trigger Property="HasItems" Value="false">
+                                <Setter TargetName="Expander" Property="Visibility" Value="Hidden"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentFaintBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="true">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter TargetName="selectionBar" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter Property="Foreground" Value="{StaticResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ReSharper disable once Xaml.RedundantResource -->
+        <ContextMenu x:Key="SideBarPcItemContextMenu" d:DataContext="{d:DesignInstance v:MainWindow}">
+            <MenuItem Height="35">
+                <MenuItem.Template>
+                    <ControlTemplate>
+                        <StackPanel Orientation="Horizontal" d:DataContext="{d:DesignInstance v:MainWindow}">
+                            <MenuItem ToolTip="{u:Lang Cut}" CommandParameter="Cut"
+                                      Command="{Binding SideBarPcItemCommand}"
+                                      Icon="{DynamicResource CutDrawingImage}" Style="{StaticResource ButtonLikeMenuItem}"/>
+                            <MenuItem ToolTip="{u:Lang Copy}" CommandParameter="Copy"
+                                      Command="{Binding SideBarPcItemCommand}"
+                                      Icon="{DynamicResource CopyDrawingImage}" Style="{StaticResource ButtonLikeMenuItem}"/>
+                            <MenuItem ToolTip="{u:Lang Rename}" CommandParameter="Rename"
+                                      Command="{Binding SideBarPcItemCommand}"
+                                      Icon="{DynamicResource RenameDrawingImage}" Style="{StaticResource ButtonLikeMenuItem}"/>
+                            <MenuItem ToolTip="{u:Lang Delete}" CommandParameter="Delete"
+                                      Command="{Binding SideBarPcItemCommand}"
+                                      Icon="{DynamicResource DeleteDrawingImage}" Style="{StaticResource ButtonLikeMenuItem}"/>
+                            <MenuItem CommandParameter="Properties"
+                                      Command="{Binding SideBarPcItemCommand}"
+                                      Icon="{DynamicResource PropertiesDrawingImage}" Style="{StaticResource ButtonLikeMenuItem}"/>
+                        </StackPanel>
+                    </ControlTemplate>
+                </MenuItem.Template>
+            </MenuItem>
+            <Separator/>
+
+            <MenuItem CommandParameter="Open"
+                      Command="{Binding SideBarPcItemCommand}"
+                      Icon="{Binding Path=(m:FileItemAttach.FileItem).Icon, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Header="{u:Lang Open}"/>
+            <MenuItem CommandParameter="OpenInNewTab"
+                      Command="{Binding SideBarPcItemCommand}" 
+                      Icon="{DynamicResource ShareDrawingImage}" Header="{u:Lang OpenInNewTab}"/>
+            <MenuItem CommandParameter="OpenInNewWindow"
+                      Command="{Binding SideBarPcItemCommand}" 
+                      Icon="{DynamicResource ShareDrawingImage}" Header="{u:Lang OpenInNewWindow}"/>
+            <MenuItem Header="{u:Lang CopyAsPath}" CommandParameter="CopyAsPath"
+                      Command="{Binding Path=SideBarPcItemCommand}"
+                      Icon="{DynamicResource CopyDrawingImage}"/>
+        </ContextMenu>
+
+        <!-- v1.2.11：侧边栏“此电脑”面板提取为可复用资源（x:Shared=False = 每次引用返回新实例）——
+             桌面 Tab 选中后显示同一面板，保持“点击桌面后侧边栏照旧”的观感与交互。
+             两个实例共享同一数据源（FolderOnlyItem.Home 静态属性），树的展开状态经 IsExpanded
+             双向绑定在数据层自动同步；内部元素无 x:Name，不存在命名域冲突 -->
+        <controls:SideBarContent x:Key="SidebarThisPCPanel" x:Shared="False"
+                                 Header="{u:Lang ThisPC}" ShowSearchButton="False">
+            <controls:SideBarContent.HeaderContent>
+                <!-- v0.4：原「折叠全部」（把磁盘树的 IsExpanded 全置 false —— 磁盘本就折叠时点了无可感知变化）改为
+                     「收起侧栏」抽屉按钮：点一下把侧栏收窄到图标条（50px），点图标条上的图标再展开。
+                     行为由 SidebarCollapseButton_OnClick / OnSidebarSelectionChanged 统一处理 -->
+                <Button Width="25" Height="25" Padding="3" ToolTip="{u:Lang CollapseSidebar}"
+                        AutomationProperties.AutomationId="SidebarCollapseButton"
+                        Style="{StaticResource ButtonTransparent}" Click="SidebarCollapseButton_OnClick">
+                    <Image Margin="1" Source="{StaticResource CollapseSidebarDrawingImage}"/>
+                </Button>
+            </controls:SideBarContent.HeaderContent>
+            <controls:SideBarContent.Content>
+                <TreeView BorderThickness="0" Background="Transparent"
+                          ItemsSource="{Binding Path=Children, Source={x:Static m:FolderOnlyItem.Home}}">
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate ItemsSource="{Binding Children, Mode=OneWay}">
+                            <hc:SimplePanel Background="Transparent" Height="26">
+                                <hc:Interaction.Triggers>
+                                    <hc:RoutedEventTrigger RoutedEvent="Control.PreviewMouseUp">
+                                        <hc:EventToCommand Command="{Binding SideBarItemPreviewMouseUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" PassEventArgsToCommand="True"/>
+                                    </hc:RoutedEventTrigger>
+                                </hc:Interaction.Triggers>
+
+                                <Button Cursor="Hand" VerticalAlignment="Center" HorizontalAlignment="Left" BorderThickness="0" Background="Transparent" Padding="0">
+                                    <hc:Interaction.Triggers>
+                                        <hc:RoutedEventTrigger RoutedEvent="Button.Click">
+                                            <hc:EventToCommand Command="{Binding SideBarItemClickCommand, RelativeSource={RelativeSource AncestorType=Window}}" PassEventArgsToCommand="True"/>
+                                        </hc:RoutedEventTrigger>
+                                        <hc:RoutedEventTrigger RoutedEvent="Button.MouseDoubleClick">
+                                            <hc:EventToCommand Command="{Binding SideBarItemClickCommand, RelativeSource={RelativeSource AncestorType=Window}}" PassEventArgsToCommand="True"/>
+                                        </hc:RoutedEventTrigger>
+                                    </hc:Interaction.Triggers>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Image Grid.Column="0" Margin="5" Stretch="Uniform" Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Name}" FontSize="13" Margin="0,0,10,0"/>
+                                    </Grid>
+                                </Button>
+                            </hc:SimplePanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                    <TreeView.ItemContainerStyle>
+                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource SidebarTreeViewItemStyle}"/>
+                    </TreeView.ItemContainerStyle>
+                </TreeView>
+            </controls:SideBarContent.Content>
+        </controls:SideBarContent>
+
+    </Window.Resources>
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="0" ResizeBorderThickness="8" UseAeroCaptionButtons="False" CaptionHeight="0"/>
+    </WindowChrome.WindowChrome>
+
+    <!-- v0.3（ClearType 恢复）：RootPanel 直接铺一层不透明窗口底色。
+         Window.Background 本身已是不透明的 WindowBackgroundBrush（App.ChangeTheme 不再在非纯色背板下置透明），
+         此处再显式铺底，确保侧栏 / 内容区任意文字下方都是不透明表面（WPF 只在整块表面不透明时才启用 ClearType）。 -->
+    <hc:SimplePanel x:Name="RootPanel" Background="{DynamicResource WindowBackgroundBrush}">
+        <StackPanel ZIndex="99999" HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal">
+            <StackPanel.Resources>
+                <!-- v0.1（Win11 标题栏按钮）：高度 34 → 32；图标颜色改走 TemplateBinding Foreground，
+                     以便关闭按钮悬停（红底）时把图标切为白色（Win11 行为） -->
+                <Style x:Key="ButtonStyle" TargetType="Button">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <hc:SimplePanel Background="{TemplateBinding Background}">
+                                    <ContentControl Margin="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                                        <Path Fill="{TemplateBinding Foreground}" SnapsToDevicePixels="True" Stretch="Uniform" Width="10" Height="10" Data="{TemplateBinding hc:IconElement.Icon}"/>
+                                    </ContentControl>
+                                </hc:SimplePanel>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+
+                    <Style.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Opacity" Value="0.8"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Resources>
+
+            <Button x:Name="MinimizeWindowButton" Width="46" Height="32" hc:IconElement.Icon="{StaticResource WindowMinGeometry}" PreviewMouseLeftButtonDown="MinimizeWindowButton_OnPreviewMouseLeftButtonDown">
+                <Button.Style>
+                    <Style BasedOn="{StaticResource ButtonStyle}" TargetType="Button">
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <controls:MaximizeToggleButton x:Name="MaximizeToggleButton" Width="46" Height="32" IsChecked="{Binding IsMaximized, Mode=TwoWay}"/>
+            <Button Width="46" Height="32" hc:IconElement.Icon="{StaticResource CloseGeometry}" Click="CloseWindowButton_OnClick">
+                <Button.Style>
+                    <Style BasedOn="{StaticResource ButtonStyle}" TargetType="Button">
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                <!-- v0.1：关闭按钮悬停 = 红底 + 白图标（Win11 样式；原为深色图标，红底对比度不足） -->
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumnDefinition" Width="Auto"/>
+                <ColumnDefinition Width="1"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <hc:SimplePanel Grid.Column="0" MouseLeftButtonDown="OnDragAreaMouseLeftButtonDown">
+                <!-- v1.2.20（A3）：顶部内边距 52 → 46，与 Logo 上边距收窄联动（保持 Logo 与下方内容的 4px 间隙不变） -->
+                <controls:FluentTabControl x:Name="SidebarTabControl" Focusable="False" Padding="0,46,0,0"
+                                     WindowChrome.IsHitTestVisibleInChrome="True" CanDeselect="True" SelectionChanged="OnSidebarSelectionChanged">
+                    <!-- v1.2.11：面板内容提取到 Window.Resources 的 SidebarThisPCPanel 资源
+                         （x:Shared=False，本处与桌面 Tab 各持一个实例，数据源/展开状态共享） -->
+                    <TabItem Width="50" Padding="0" Content="{StaticResource SidebarThisPCPanel}">
+                        <TabItem.Header>
+                            <hc:SimplePanel Height="40" ToolTip="{u:Lang ThisPC}" ToolTipService.InitialShowDelay="300"
+                                            AllowDrop="True" DragEnter="TabItem_OnDragEnter">
+                                <Image Width="24" Height="24" Source="../Assets/Image/Computer.png"/>
+                            </hc:SimplePanel>
+                        </TabItem.Header>
+                    </TabItem>
+                    <!-- v1.2.8：原回收站 Tab 移除，此位置改为“桌面”快速入口。
+                         v1.2.11：改为常驻选中（用户反馈需选中态）；导航入口 = Header 的 MouseLeftButtonUp
+                         （常驻选中后 SelectionChanged 只在首次选中时触发）；面板复用 SidebarThisPCPanel 资源 -->
+                    <TabItem x:Name="DesktopTabItem" Width="50" Padding="0"
+                             controls:FluentTabControl.KeepSelectedOnRepeatClick="True"
+                             Content="{StaticResource SidebarThisPCPanel}">
+                        <TabItem.Header>
+                            <!-- Background=Transparent 参与命中测试（点击图标周围空白也可触发）；
+                                 MouseLeftButtonUp 为桌面导航入口 -->
+                            <hc:SimplePanel Height="40" Background="Transparent" ToolTip="{u:Lang Desktop}"
+                                            ToolTipService.InitialShowDelay="300"
+                                            MouseLeftButtonUp="DesktopTabItem_OnClick">
+                                <Image Width="24" Height="24" Source="{StaticResource DesktopDrawingImage}"/>
+                            </hc:SimplePanel>
+                        </TabItem.Header>
+                    </TabItem>
+                </controls:FluentTabControl>
+
+                <!-- v1.2.20（A3 上边框收窄·用户指认"标注 2"）：上边距 14 → 8（原值偏大，侧边栏顶部留白过宽） -->
+                <Image HorizontalAlignment="Left" VerticalAlignment="Top" Height="34" Margin="8,8,8,0" 
+                       Stretch="Uniform" Source="../Assets/Image/Icon.png" ToolTip="ExplorerX"/>
+
+                <Button HorizontalAlignment="Left" VerticalAlignment="Bottom" Height="40" Width="40" Margin="5,0,3,4"
+                        ToolTip="{u:Lang Settings}" Padding="0"
+                        Style="{StaticResource ButtonTransparent}" Click="SettingsButton_OnClick">
+                    <Image Width="24" Height="24" Source="{StaticResource SettingsDrawingImage}"/>
+                </Button>
+            </hc:SimplePanel>
+
+            <GridSplitter Grid.Column="1" Margin="-2,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      PreviewMouseDown="SidebarSplitter_OnPreviewMouseDown" PreviewMouseMove="SidebarSplitter_OnPreviewMouseMove" PreviewMouseUp="SidebarSplitter_OnPreviewMouseUp"/>
+
+            <hc:SimplePanel x:Name="ContentGrid" Grid.Column="2" Margin="0,0,0,1">
+                <Border MouseLeftButtonDown="OnDragAreaMouseLeftButtonDown" Background="Transparent"/>
+            </hc:SimplePanel>
+
+            <!-- v0.2：窗口顶缘 1px 强调色渐隐光带（科技感点缀）。放在主 Grid 内而不是 RootPanel：
+                 RootPanel.Children.Count 被 IsAnyDialogShown（>2）用于判断对话框是否打开，不能多挂子元素。
+                 纯装饰、IsHitTestVisible=False 不拦截鼠标；横向两端渐隐，中段为强调色。 -->
+            <Border Grid.ColumnSpan="3" Height="1" VerticalAlignment="Top" IsHitTestVisible="False"
+                    Background="{DynamicResource PrimaryBrush}" Opacity="0.8">
+                <Border.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#00000000" Offset="0"/>
+                        <GradientStop Color="#FFFFFFFF" Offset="0.35"/>
+                        <GradientStop Color="#FFFFFFFF" Offset="0.65"/>
+                        <GradientStop Color="#00000000" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.OpacityMask>
+            </Border>
+        </Grid>
+    </hc:SimplePanel>
+</Window>

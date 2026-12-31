@@ -1,0 +1,69 @@
+﻿<settings>
+  <category header="Appearance">
+    <expander header="Background" icon="BrushDrawingImage">
+      <item header="WindowBackdrop" icon="BackgroundDrawingImage" type="select">
+        <option header="SolidColor"/>
+        <option header="Acrylic"/>
+        <option header="MicaWindows11Only"/>
+      </item>
+      <item header="BackgroundImage" icon="ImageDrawingImage" description="#BackgroundImageDescription" type="string">
+        <browse type="file" filter="Image|*.png;*.jpg;*.bmp"/>
+      </item>
+      <item header="BackgroundImageOpacity" icon="BlurDrawingImage" type="number" min="0" max="1" default="0.8"/>
+    </expander>
+    <item header="ColorMode" icon="ColorDrawingImage" type="select">
+      <option header="FollowSystem"/>
+      <option header="ColorMode-Light"/>
+      <option header="ColorMode-Dark"/>
+    </item>
+    <item header="AccentColor" icon="BrushDrawingImage" description="#AccentColorDescription" type="select">
+      <option header="AccentColor-FollowSystem"/>
+      <option header="AccentColor-Blue"/>
+      <option header="AccentColor-Teal"/>
+      <option header="AccentColor-Green"/>
+      <option header="AccentColor-Yellow"/>
+      <option header="AccentColor-Orange"/>
+      <option header="AccentColor-Red"/>
+      <option header="AccentColor-Purple"/>
+      <option header="AccentColor-Pink"/>
+    </item>
+    <item header="AutoFitNameColumn" icon="ClickDrawingImage" description="#AutoFitNameColumnDescription" type="boolean" default="true"/>
+  </category>
+
+  <category header="Common">
+    <item header="DefaultTextEditor" icon="TextEditorDrawingImage" description="#DefaultTextEditorDescription" type="string" default="notepad.exe">
+      <browse type="file" filter="Application|*.exe"/>
+    </item>
+    <item header="DoubleClickGoUpperLevel" icon="ClickDrawingImage" description="#DoubleClickGoUpperLevelDescription" type="boolean" default="true"/>
+  </category>
+
+  <category header="Customize">
+    <item header="WhenCloseTheLastTab" type="select">
+      <option header="AskMe"/>
+      <option header="CloseWindow"/>
+      <option header="BackToHome"/>
+    </item>
+    <item header="AutoSleepPinnedTabs" type="boolean" default="true" description="#AutoSleepPinnedTabsDescription"/>
+    <item header="SleepAfterMinutes" type="number" min="1" max="120" default="10" description="#SleepAfterMinutesDescription"/>
+    <item header="ContextMenuStyle" type="select" description="#ContextMenuStyleDescription">
+      <option header="ContextMenuFull"/>
+      <option header="ContextMenuCompact"/>
+    </item>
+    <item header="DontAskWhenClosingMultiTabs" type="boolean" default="false"/>
+    <item header="DontAskWhenChangeExtension" type="boolean" default="false"/>
+    <item header="DontAskWhenRecycle" type="boolean" default="false"/>
+    <item header="DontAskWhenDelete" type="boolean" default="false"/>
+  </category>
+
+  <category header="Advanced">
+    <item header="ShowHiddenFilesAndFolders" icon="EyeDrawingImage" type="boolean" default="false"/>
+    <item header="ShowProtectedSystemFilesAndFolders" icon="EyeDrawingImage" type="boolean" default="false"/>
+  </category>
+
+  <category header="About">
+    <item header="AboutVersion" type="info" text="ExplorerX v{Version}"/>
+    <item header="AboutOpenSource" type="info" text="本软件为开源软件。你可以在遵守原项目开源许可的前提下自由使用、修改和二次开发。"/>
+    <item header="AboutBuild" type="info" text="本版本在原项目基础上进行了问题修复与功能增强（标签页增强、列宽自适应等）。"/>
+    <item header="AboutSource" type="info" text="https://github.com/DearVa/ExplorerEx" url="https://github.com/DearVa/ExplorerEx"/>
+  </category>
+</settings>

@@ -1,0 +1,72 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- v0.2（ExplorerX · 现代科技感）：深色调色板 —— 深空灰蓝层次 + 高亮青蓝强调色。
+         仅调色，不改既有键名/键数量（App.ChangeTheme 按 Brushes.xaml 的画刷名逐一映射）。
+         深色是"科技感"重点：窗口底 #121419 / 区域 #1A1D23 / 次级面 #1F232A / 浮层 #262B33 /
+         边框 #313844 / 文本 #F3F5F8 · #97A3B4 / accent #4CC2FF。
+         区域类保持半透明（CC/E6），在亚克力背板下仍可透出模糊背景。 -->
+
+    <Color x:Key="LightPrimaryColor">#80D4FF</Color>
+    <Color x:Key="PrimaryColor">#4CC2FF</Color>
+    <Color x:Key="DarkPrimaryColor">#2AA8EA</Color>
+
+    <Color x:Key="LightSelectColor">#6680D4FF</Color>
+    <Color x:Key="SelectColor">#994CC2FF</Color>
+    <Color x:Key="DarkSelectColor">#CC2AA8EA</Color>
+
+    <Color x:Key="LightDangerColor">#450c0f</Color>
+    <Color x:Key="DangerColor">#C42B1C</Color>
+    <Color x:Key="DarkDangerColor">#C42B1C</Color>
+
+    <Color x:Key="LightWarningColor">#4c3a0f</Color>
+    <Color x:Key="WarningColor">#e9af20</Color>
+    <Color x:Key="DarkWarningColor">#e9af20</Color>
+
+    <Color x:Key="LightInfoColor">#003c44</Color>
+    <Color x:Key="InfoColor">#00bcd4</Color>
+    <Color x:Key="DarkInfoColor">#00bcd4</Color>
+
+    <Color x:Key="LightSuccessColor">#113a1b</Color>
+    <Color x:Key="SuccessColor">#2db84d</Color>
+    <Color x:Key="DarkSuccessColor">#2db84d</Color>
+
+    <!-- 文本 v0.2：#F3F5F8 主（≈ 区域底 14:1）/ #97A3B4 次（≈ 6.5:1）/ #6B7788 禁用 -->
+    <Color x:Key="PrimaryTextColor">#F3F5F8</Color>
+    <Color x:Key="SecondaryTextColor">#97A3B4</Color>
+    <Color x:Key="ThirdlyTextColor">#6B7788</Color>
+    <Color x:Key="ReverseTextColor">#171A1F</Color>
+    <Color x:Key="TextIconColor">#F3F5F8</Color>
+
+    <!-- 分隔线 #313844 / 控件描边 #3D4654（深色下略亮于分隔线，保证控件边界可辨） -->
+    <Color x:Key="BorderColor">#FF313844</Color>
+    <Color x:Key="SecondaryBorderColor">#FF3D4654</Color>
+    <!-- v0.3（ClearType 恢复）：以下 6 个表面色 alpha 全部改为 FF（保留原 RGB）→ 文字底完全不透明 -->
+    <Color x:Key="BackgroundColor">#FF14181E</Color>
+    <Color x:Key="RegionColor">#FF1A1D23</Color>
+    <Color x:Key="SecondaryRegionColor">#FF1F232A</Color>
+    <Color x:Key="ThirdlyRegionColor">#FF262B33</Color>
+    <Color x:Key="TitleColor">#4CC2FF</Color>
+    <Color x:Key="SecondaryTitleColor">#80D4FF</Color>
+
+    <Color x:Key="DefaultColor">#FF222730</Color>
+    <Color x:Key="DarkDefaultColor">#FF262B33</Color>
+
+    <!-- 窗口底色 #121419（仅"纯色"背板模式可见；Mica/亚克力下由 ChangeTheme 置透明） -->
+    <Color x:Key="WindowBackgroundColor">#121419</Color>
+
+    <Color x:Key="AccentColor">#4CC2FF</Color>
+    <Color x:Key="DarkAccentColor">#4CC2FF</Color>
+
+    <!-- v0.2 强调色衍生色（ChangeTheme 会按 PrimaryColor 实时重算覆盖） -->
+    <Color x:Key="AccentSoftColor">#1F4CC2FF</Color>
+    <Color x:Key="AccentFaintColor">#124CC2FF</Color>
+    <Color x:Key="AccentEdgeColor">#804CC2FF</Color>
+    <Color x:Key="AccentForegroundColor">#0E1319</Color>
+
+    <Color x:Key="DarkMaskColor">#20000000</Color>
+    <Color x:Key="DarkOpacityColor">#40000000</Color>
+    <system:UInt32 x:Key="BlurGradientValue">0x99000000</system:UInt32>
+
+</ResourceDictionary>

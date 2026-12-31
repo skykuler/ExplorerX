@@ -1,0 +1,35 @@
+# ---------- 构建产物 ----------
+bin/
+obj/
+[Rr]elease/
+x64/
+x86/
+[Bb]uild/
+[Ll]og/
+[Ll]ogs/
+
+# ---------- IDE ----------
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+_ReSharper*/
+*.DotSettings.user
+
+# ---------- 测试 ----------
+TestResults/
+*.trx
+coverage/
+
+# ---------- 运行时数据（勿提交） ----------
+/Data/
+*.log
+*.db
+app.old.log
+
+# ---------- 操作系统 ----------
+Thumbs.db
+Desktop.ini
+.DS_Store

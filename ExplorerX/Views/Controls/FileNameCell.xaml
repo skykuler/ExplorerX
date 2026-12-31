@@ -1,0 +1,37 @@
+﻿<UserControl x:Class="ExplorerX.Views.Controls.FileNameCell"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:ct="clr-namespace:ExplorerX.Views.Controls">
+    <!-- v1.2.12：文件名的"内联编辑"单元格。
+         显示态 = DisplayContent（各视图原有的 TextBlock，样式/绑定原样保留）；
+         编辑态 = RenameTextBox（与旧弹窗同一控件与文件名校验规则）。
+         可见性在代码中切换（见 OnIsRenamingChanged），不依赖触发器的资源解析
+
+         v1.2.13：编辑框尺寸约束修复（用户截图反馈"编辑框显示不完整/遮挡相邻行"）。
+         根因：HandyControl 样式链 TextBoxBaseStyle(MinHeight=32) → TextBoxExtendBaseStyle
+         （模板内行 MinContentHeight=32）→ TextBoxPlusBaseStyle，加上 RenameTextBox 根元素
+         自带 Margin="0,10"（上下各 10px），编辑框需求高度达 52px；详细信息视图行高固定
+         30px，需求高度超出即溢出绘制、遮挡上下相邻行。
+         修复：在单元格内统一约束——清零 Margin/.Padding、MinContentHeight 压到 0、
+         Height/MinHeight 交给单元格实际高度决定（绑定 Grid.ActualHeight）、垂直居中，
+         根 Grid ClipToBounds 兜底裁剪。六个视图模板（含行高各异的 Icon/Tile/Content）
+         无需各自处理 -->
+    <!-- v1.2.23：编辑框可视高度调整（用户截图反馈"编辑框太矮、文字区域局促"）。
+         原实现 Height 绑定单元格 Grid.ActualHeight —— 而该高度由显示态 TextBlock 内容决定
+         （约 18px，非行高 30px），导致编辑框明显偏矮、文字上下留白不足。
+         调整：MinHeight=24（WPF 布局取 max(Height, MinHeight)，编辑框至少 24px）；
+         ClipToBounds 放开——溢出量（上下各约 3px）仍远小于行高留白，不会遮挡相邻行
+         （v1.2.13 的"遮挡相邻行"是需求高度 52px 远超行高 30px 所致，与本次不同） -->
+    <Grid ClipToBounds="False">
+        <ContentPresenter x:Name="DisplayHost"
+                          Content="{Binding DisplayContent, RelativeSource={RelativeSource AncestorType=ct:FileNameCell}}"/>
+        <ct:RenameTextBox x:Name="Editor" Visibility="Collapsed"
+                          Margin="0" Padding="2,0"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                          MinHeight="26"
+                          hc:InfoElement.MinContentHeight="0"
+                          Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}"
+                          Text="{Binding RenameText, RelativeSource={RelativeSource AncestorType=ct:FileNameCell}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+    </Grid>
+</UserControl>

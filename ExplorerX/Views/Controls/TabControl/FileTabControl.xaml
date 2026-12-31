@@ -1,0 +1,86 @@
+﻿<TabControl x:Class="ExplorerX.Views.Controls.FileTabControl"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+            xmlns:hc="https://handyorg.github.io/handycontrol"
+            xmlns:viewModels="clr-namespace:ExplorerX.ViewModels"
+            xmlns:ct="clr-namespace:ExplorerX.Views.Controls"
+            mc:Ignorable="d" d:DataContext="{d:DesignInstance ct:FileTabControl}"
+            ItemsSource="{Binding TabItems}"
+            IsSynchronizedWithCurrentItem="True"
+            SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+            BorderThickness="0" Padding="0" Margin="0,10,0,0" 
+            FocusVisualStyle="{x:Null}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+    <TabControl.Template>
+        <ControlTemplate TargetType="ct:FileTabControl">
+            <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{x:Null}" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Grid x:Name="templateRoot" ClipToBounds="true" SnapsToDevicePixels="true" KeyboardNavigation.TabNavigation="Local">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="ColumnDefinition0"/>
+                        <ColumnDefinition x:Name="ColumnDefinition1" Width="0"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border x:Name="PART_TabBorderRoot" Margin="{TemplateBinding TabBorderRootMargin}" Background="{x:Null}">
+                        <hc:SimplePanel>
+                            <Border x:Name="PART_TabBorder" AllowDrop="True" Panel.ZIndex="2000" Margin="2,0,36,0" Background="Transparent" 
+                                    MouseLeftButtonDown="TabBorder_OnMouseLeftButtonDown" MouseMove="TabBorder_OnMouseMove" MouseLeftButtonUp="TabBorder_OnMouseLeftButtonUp">
+                                <ct:FileTabPanel MinHeight="{TemplateBinding TabItemHeight}" TabItemHeight="{TemplateBinding TabItemHeight}" TabItemWidth="{TemplateBinding TabItemWidth}" Margin="0,0,-1,-1" x:Name="PART_HeaderPanel" HorizontalAlignment="Left" Background="Transparent" IsItemsHost="true" KeyboardNavigation.TabIndex="1" Panel.ZIndex="1">
+                                    <hc:Interaction.Behaviors>
+                                        <hc:FluidMoveBehavior AppliesTo="Children" Duration="{Binding FluidMoveDuration,ElementName=PART_HeaderPanel}">
+                                            <hc:FluidMoveBehavior.EaseX>
+                                                <CubicEase EasingMode="EaseOut"/>
+                                            </hc:FluidMoveBehavior.EaseX>
+                                        </hc:FluidMoveBehavior>
+                                    </hc:Interaction.Behaviors>
+                                </ct:FileTabPanel>
+                            </Border>
+                            <Button x:Name="NewTabButton" Focusable="False" Panel.ZIndex="2001" Click="NewTabButton_OnClick" Background="Transparent" Style="{StaticResource ButtonCustom}" HorizontalAlignment="Left" Width="30" Height="30" Margin="8,7,6,5" hc:BorderElement.CornerRadius="6" hc:BackgroundSwitchElement.MouseHoverBackground="{DynamicResource AccentSoftBrush}">
+                                <Path Fill="{DynamicResource PrimaryTextBrush}" Stretch="Uniform" Width="12" Height="12" Data="{StaticResource AddGeometry}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
+                        </hc:SimplePanel>
+                    </Border>
+                    <Border x:Name="contentPanel" Grid.Column="0" KeyboardNavigation.DirectionalNavigation="Contained" Grid.Row="1" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local"/>
+                </Grid>
+            </Border>
+        </ControlTemplate>
+    </TabControl.Template>
+
+    <TabControl.ItemTemplate>
+        <DataTemplate>
+            <!-- ToolTip（v1.2.0）：悬停显示完整路径，区分"名称相同路径不同"的标签（如两个"软件"文件夹）。
+                 ToolTipService.InitialShowDelay 略微延后，避免扫过标签时频繁弹出干扰 -->
+            <StackPanel Orientation="Horizontal" Height="18" d:DataContext="{d:DesignInstance viewModels:FileTabViewModel}"
+                        ToolTip="{Binding TabToolTip}" ToolTipService.InitialShowDelay="400" ToolTipService.ShowDuration="20000">
+                <hc:SimplePanel Width="18" Height="18" Margin="0,0,5,0">
+                    <Image Source="{Binding Folder.Icon}" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding IsLoading, Mode=OneWay, Converter={StaticResource Boolean2VisibilityReConverter}}"/>
+                    <hc:CircleProgressBar IsIndeterminate="True" Width="18" Height="18" ArcThickness="2"
+                                          Visibility="{Binding IsLoading, Mode=OneWay, Converter={StaticResource Boolean2VisibilityConverter}}"/>
+                    <!-- 休眠标识（右下角小圆点），表示该标签已释放资源、点击后重新加载 -->
+                    <Ellipse Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                             Fill="{DynamicResource SecondaryTextBrush}" Stroke="{DynamicResource PrimaryTextBrush}" StrokeThickness="1"
+                             Visibility="{Binding IsSleeping, Converter={StaticResource Boolean2VisibilityConverter}}"/>
+                </hc:SimplePanel>
+                <!-- v1.4.1 原为修复标签文字发虚把字号提到 13px 并显式指定 Display + ClearType。
+                     v0.3：根因已定位为"窗口/表面半透明导致 WPF 静默关闭 ClearType"（ClearType 已随
+                     不透明表面恢复）；Display 是 GDI 网格拟合（笔画偏硬），去掉 TextFormattingMode="Display"
+                     与显式 TextRenderingMode，回到默认 Ideal / Auto，观感更平滑自然。字号 13 保持不变。 -->
+                <TextBlock Text="{Binding Folder.DisplayText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           FontSize="13"/>
+            </StackPanel>
+        </DataTemplate>
+    </TabControl.ItemTemplate>
+
+    <TabControl.ItemContainerStyle>
+        <Style TargetType="ct:FileTabItem" BasedOn="{StaticResource TabItemExBaseStyle}">
+            <Setter Property="CanMoveToNewWindow" Value="{Binding CanMove2NewWindow, RelativeSource={RelativeSource AncestorType=ct:FileTabControl}}"/>
+            <Setter Property="CanSplitScreen" Value="{Binding CanSplitScreen, RelativeSource={RelativeSource AncestorType=ct:FileTabControl}}"/>
+            <!-- v1.4.6：把 ViewModel.IsPinned 传入 FileTabItem.IsPinned DP，供右键菜单
+                 单段绑定使用（修复固定/取消固定菜单项双显） -->
+            <Setter Property="IsPinned" Value="{Binding IsPinned, Mode=OneWay}"/>
+        </Style>
+    </TabControl.ItemContainerStyle>
+</TabControl>

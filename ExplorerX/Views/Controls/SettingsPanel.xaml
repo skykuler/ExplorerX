@@ -1,0 +1,282 @@
+﻿<hc:SimplePanel x:Class="ExplorerX.Views.Controls.SettingsPanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:hc="https://handyorg.github.io/handycontrol"
+                xmlns:ex="clr-namespace:ExplorerX"
+                xmlns:c="clr-namespace:ExplorerX.Converter"
+                xmlns:u="clr-namespace:ExplorerX.Utils"
+                mc:Ignorable="d" MinWidth="800">
+    <hc:SimplePanel.Resources>
+        <DataTemplate x:Key="SettingsSelectItemTemplate" DataType="{x:Type ex:SettingsSelectItem}">
+            <Border Margin="8,0,0,6" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource SecondaryRegionBrush}" MinHeight="70">
+                <Grid Margin="0,0,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0" Source="{Binding Icon}" Width="30" Height="30" Margin="15,0,0,0"
+                           Visibility="{Binding Icon, Converter={StaticResource Object2VisibilityConverter}}"/>
+                    <Grid Grid.Column="1" Margin="15,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="{Binding Header, Converter={StaticResource LangConverter}}" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="14"/>
+                            <TextBlock Grid.Row="1" Text="{Binding Description, Converter={StaticResource LangConverter}}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Visibility="{Binding Description, Converter={StaticResource Object2VisibilityConverter}}" TextWrapping="Wrap" HorizontalAlignment="Left"/>
+                        </Grid>
+                        <ComboBox Grid.Column="1" VerticalAlignment="Center" FontSize="14" MinWidth="180" ItemsSource="{Binding Items}" 
+                                  SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SettingsStringItemTemplate" DataType="{x:Type ex:SettingsStringItem}">
+            <Border Margin="8,0,0,6" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource SecondaryRegionBrush}" MinHeight="70">
+                <Grid Margin="0,0,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0" Source="{Binding Icon}" Width="30" Height="30" Margin="15,0,0,0"
+                           Visibility="{Binding Icon, Converter={StaticResource Object2VisibilityConverter}}"/>
+                    <DockPanel Grid.Column="1">
+                        <Grid DockPanel.Dock="Left" VerticalAlignment="Center" Margin="15,0,20,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="{Binding Header, Converter={StaticResource LangConverter}}" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="14"/>
+                            <TextBlock Grid.Row="1" Text="{Binding Description, Converter={StaticResource LangConverter}}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Visibility="{Binding Description, Converter={StaticResource Object2VisibilityConverter}}" TextWrapping="Wrap" HorizontalAlignment="Left"/>
+                        </Grid>
+                        <hc:SimplePanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBox FontSize="14" MinWidth="240" MaxWidth="360" Text="{Binding Value, Mode=TwoWay}"/>
+                                <Button Margin="10,0,0,0" Content="{u:Lang Browse...}" Command="{Binding BrowserFileCommand}"
+                                    Visibility="{Binding BrowserFileCommand, Converter={StaticResource Object2VisibilityConverter}}"/>
+                            </StackPanel>
+                        </hc:SimplePanel>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SettingsBooleanItemTemplate" DataType="{x:Type ex:SettingsBooleanItem}">
+            <Border Margin="8,0,0,6" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource SecondaryRegionBrush}" MinHeight="70">
+                <Grid Margin="0,0,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0" Source="{Binding Icon}" Width="30" Height="30" Margin="15,0,0,0"
+                           Visibility="{Binding Icon, Converter={StaticResource Object2VisibilityConverter}}"/>
+                    <Grid Grid.Column="1" Margin="15,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="{Binding Header, Converter={StaticResource LangConverter}}" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="14"/>
+                            <TextBlock Grid.Row="1" Text="{Binding Description, Converter={StaticResource LangConverter}}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Visibility="{Binding Description, Converter={StaticResource Object2VisibilityConverter}}" TextWrapping="Wrap" HorizontalAlignment="Left"/>
+                        </Grid>
+                        <ToggleButton Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource ToggleButtonSwitch}" 
+                                      Background="{DynamicResource RegionBrush}" IsChecked="{Binding Value, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SettingsNumberItemTemplate" DataType="{x:Type ex:SettingsNumberItem}">
+            <Border Margin="8,0,0,6" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource SecondaryRegionBrush}" MinHeight="70">
+                <Grid Margin="0,0,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0" Source="{Binding Icon}" Width="30" Height="30"/>
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="{Binding Header, Converter={StaticResource LangConverter}}" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="14"/>
+                            <TextBlock Grid.Row="1" Text="{Binding Description, Converter={StaticResource LangConverter}}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Visibility="{Binding Description, Converter={StaticResource Object2VisibilityConverter}}" TextWrapping="Wrap" HorizontalAlignment="Left"/>
+                        </Grid>
+                        <hc:PreviewSlider Grid.Column="1" MinWidth="200" VerticalAlignment="Center" Minimum="{Binding Min}" Maximum="{Binding Max}"
+                                          Background="{DynamicResource RegionBrush}" Value="{Binding Value, Mode=TwoWay}"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SettingsInfoItemTemplate" DataType="{x:Type ex:SettingsInfoItem}">
+            <Border Margin="8,0,0,6" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource SecondaryRegionBrush}" MinHeight="70">
+                <Grid Margin="0,0,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="1" Margin="15,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="{Binding Header, Converter={StaticResource LangConverter}}" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="14"/>
+                            <TextBlock Grid.Row="1" Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" HorizontalAlignment="Left"/>
+                        </Grid>
+                        <Button Grid.Column="1" VerticalAlignment="Center" Content="{u:Lang OpenLink}" Command="{Binding OpenUrlCommand}"
+                                Visibility="{Binding OpenUrlCommand, Converter={StaticResource Object2VisibilityConverter}}"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <c:SettingsPanelItemTemplateSelector x:Key="SettingsPanelItemTemplateSelector" 
+                                             SettingsSelectItemTemplate="{StaticResource SettingsSelectItemTemplate}"
+                                             SettingsBooleanItemTemplate="{StaticResource SettingsBooleanItemTemplate}"
+                                             SettingsNumberItemTemplate="{StaticResource SettingsNumberItemTemplate}"
+                                             SettingsStringItemTemplate="{StaticResource SettingsStringItemTemplate}"
+                                             SettingsInfoItemTemplate="{StaticResource SettingsInfoItemTemplate}"/>
+
+        <DataTemplate x:Key="SettingsExpanderTemplate" DataType="{x:Type ex:SettingsExpander}">
+            <Expander Header="{Binding Header, Converter={StaticResource LangConverter}}" FontSize="14" IsExpanded="False" Margin="8,0,0,0">
+                <Expander.Template>
+                    <ControlTemplate TargetType="Expander">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Border x:Name="BorderHeader" Margin="0,0,0,6" Grid.Row="0" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource SecondaryRegionBrush}">
+                                <ToggleButton x:Name="ToggleButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Focusable="False" Foreground="{TemplateBinding Foreground}" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" MinHeight="70" Background="Transparent" BorderThickness="0">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <hc:SimplePanel Background="Transparent">
+                                                <ContentPresenter RecognizesAccessKey="True" VerticalAlignment="Center" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                            </hc:SimplePanel>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+
+                                    <DockPanel>
+                                        <Path DockPanel.Dock="Right" IsHitTestVisible="False" Stretch="Uniform" Fill="{TemplateBinding Foreground}" Data="{StaticResource DownGeometry}" Margin="0,0,20,0" Width="12" Height="12" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="Right" RenderTransformOrigin="0.5,0.5"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="60"/>
+                                                <ColumnDefinition/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Image Grid.Column="0" Source="{Binding Icon}" Width="30" Height="30"/>
+
+                                            <Grid Grid.Column="1">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+
+                                                <TextBlock Grid.Row="0" Text="{Binding Header, Converter={StaticResource LangConverter}}" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="14"/>
+                                                <TextBlock Grid.Row="1" Text="{Binding Description, Converter={StaticResource LangConverter}}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Visibility="{Binding Description, Converter={StaticResource Object2VisibilityConverter}}" TextWrapping="Wrap" HorizontalAlignment="Left"/>
+                                            </Grid>
+                                        </Grid>
+                                    </DockPanel>
+                                </ToggleButton>
+                            </Border>
+
+                            <hc:SimplePanel Name="ExpandSite" Grid.Row="1" Visibility="Collapsed" ClipToBounds="True">
+                                <ContentControl>
+                                    <ItemsControl ItemsSource="{Binding Items}"
+                                                  ItemTemplateSelector="{StaticResource SettingsPanelItemTemplateSelector}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Vertical"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ContentControl>
+                            </hc:SimplePanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter Property="Visibility" TargetName="ExpandSite" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" SourceName="ToggleButton" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource LightSelectBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Expander.Template>
+            </Expander>
+        </DataTemplate>
+    </hc:SimplePanel.Resources>
+
+    <ScrollViewer Margin="0,0,-10,0">
+        <ItemsControl x:Name="ItemsControl" Margin="0,0,10,0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Vertical"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type ex:SettingsCategory}">
+                    <GroupBox HorizontalAlignment="Stretch" hc:TitleElement.TitleWidth="100" Header="{Binding Header, Converter={StaticResource LangConverter}}" 
+                              Style="{StaticResource GroupBoxOriginal}" HorizontalContentAlignment="Stretch" hc:TitleElement.TitlePlacement="Top" FontSize="18">
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Vertical"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplateSelector>
+                                <c:SettingsPanelItemTemplateSelector SettingsSelectItemTemplate="{StaticResource SettingsSelectItemTemplate}"
+                                                                     SettingsBooleanItemTemplate="{StaticResource SettingsBooleanItemTemplate}"
+                                                                     SettingsNumberItemTemplate="{StaticResource SettingsNumberItemTemplate}"
+                                                                     SettingsStringItemTemplate="{StaticResource SettingsStringItemTemplate}"
+                                                                     SettingsInfoItemTemplate="{StaticResource SettingsInfoItemTemplate}"
+                                                                     SettingsExpanderTemplate="{StaticResource SettingsExpanderTemplate}"/>
+                            </ItemsControl.ItemTemplateSelector>
+                        </ItemsControl>
+                    </GroupBox>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+</hc:SimplePanel>

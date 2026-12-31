@@ -1,0 +1,391 @@
+﻿<Application x:Class="ExplorerX.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:ExplorerX.Converter"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:u="clr-namespace:ExplorerX.Utils"
+             xmlns:e="clr-namespace:ExplorerX.Models.Enums"
+             xmlns:ex="clr-namespace:HandyControl.Tools.Extension;assembly=HandyControl"
+             mc:Ignorable="d">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Basic/Colors/Colors.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml"/>
+
+                <ResourceDictionary Source="Assets/Geometries.xaml"/>
+                <ResourceDictionary>
+                    <c:Equality2BooleanConverter x:Key="Equality2BooleanConverter"/>
+                    <c:Equality2VisibilityConverter x:Key="Equality2VisibilityConverter"/>
+                    <c:Int2BooleanConverter x:Key="Int2BooleanConverter"/>
+                    <c:Int2VisibilityConverter x:Key="Int2VisibilityConverter"/>
+                    <c:FileDateTime2StringConverter x:Key="FileDateTime2StringConverter"/>
+                    <c:Bytes2StringConverter x:Key="Bytes2StringConverter"/>
+                    <u:LangConverter x:Key="LangConverter"/>
+
+                    <c:MultiBoolean2VisibilityConverter x:Key="MultiBoolean2VisibilityConverter"/>
+
+                    <!-- v0.1（Win11 字体栈）：全局 UI 字体 = Segoe UI Variable Text（Win11 界面字体）→
+                         微软雅黑 UI（中文/无 Segoe UI Variable 的 Win10 回退）→ Segoe UI。
+                         Window 级字体由代码设置（MainWindow / ExtractZipWindow 构造，子元素靠继承）；
+                         ContextMenu / ToolTip 不在窗口继承链上（实测不继承），故在此以隐式样式
+                         （派生自 HandyControl 同名基础样式，其它属性不变）统一补上 FontFamily。 -->
+                    <FontFamily x:Key="AppUiFontFamily">Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI</FontFamily>
+                    <Style TargetType="ContextMenu" BasedOn="{StaticResource ContextMenuBaseStyle}">
+                        <Setter Property="FontFamily" Value="{StaticResource AppUiFontFamily}"/>
+                    </Style>
+                    <Style TargetType="ToolTip" BasedOn="{StaticResource ToolTipBaseStyle}">
+                        <Setter Property="FontFamily" Value="{StaticResource AppUiFontFamily}"/>
+                    </Style>
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource MenuItemBaseStyle}">
+                        <Setter Property="FontFamily" Value="{StaticResource AppUiFontFamily}"/>
+                    </Style>
+
+                    <!-- v0.2（强调色系统）：菜单内图标按钮项 —— 圆角 6；悬停用 accent 12% 淡底 -->
+                    <Style x:Key="ButtonLikeMenuItem" TargetType="MenuItem">
+                        <Setter Property="Width" Value="38"/>
+                        <Setter Property="Height" Value="34"/>
+                        <Setter Property="Margin" Value="0,0,3,0"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="MenuItem">
+                                    <Border x:Name="Border" CornerRadius="6" Background="{TemplateBinding Background}">
+                                        <Image Width="20" Height="20" Source="{TemplateBinding Icon}"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger SourceName="Border" Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+
+                    <!-- v0.2（工具栏 / 导航 / 地址栏图标按钮）：圆角 6，悬停 = accent 12% 淡底 + 140ms 淡入淡出。
+                         额外叠一层独立的 hoverBg 做透明度动画，不去改 Background（不影响各调用点的显式底色）。 -->
+                    <Style x:Key="ButtonTransparent" BasedOn="{StaticResource ButtonBaseStyle}" TargetType="Button">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="hc:BorderElement.CornerRadius" Value="6"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <hc:SimplePanel>
+                                        <Border x:Name="hoverBg" CornerRadius="{Binding Path=(hc:BorderElement.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}" Background="{DynamicResource AccentSoftBrush}" Opacity="0"/>
+                                        <Border BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" CornerRadius="{Binding Path=(hc:BorderElement.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"/>
+                                        <Border BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="{Binding Path=(hc:BorderElement.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}">
+                                            <StackPanel x:Name="StackPanel" Orientation="Horizontal" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="{TemplateBinding Padding}">
+                                                <Path x:Name="PathLeftTop" Width="{TemplateBinding hc:IconElement.Width}" Height="{TemplateBinding hc:IconElement.Height}" Fill="{TemplateBinding Foreground}" SnapsToDevicePixels="True" Stretch="Uniform" Data="{TemplateBinding hc:IconElement.Icon}"/>
+                                                <ContentPresenter x:Name="ContentPresenterMain" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                <Path x:Name="PathRightBottom" Width="{TemplateBinding hc:IconElement.Width}" Height="{TemplateBinding hc:IconElement.Height}" Fill="{TemplateBinding Foreground}" SnapsToDevicePixels="True" Stretch="Uniform" Data="{TemplateBinding hc:IconElement.Icon}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </hc:SimplePanel>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="Content" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" TargetName="ContentPresenterMain"/>
+                                        </Trigger>
+                                        <Trigger Property="hc:IconElement.Icon" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" TargetName="PathLeftTop"/>
+                                            <Setter Property="Visibility" Value="Collapsed" TargetName="PathRightBottom"/>
+                                        </Trigger>
+                                        <Trigger Property="hc:IconElement.Position" Value="Left">
+                                            <Setter Property="Visibility" Value="Collapsed" TargetName="PathRightBottom"/>
+                                            <Setter Property="VerticalAlignment" Value="Center" TargetName="ContentPresenterMain"/>
+                                        </Trigger>
+                                        <Trigger Property="hc:IconElement.Position" Value="Top">
+                                            <Setter Property="Orientation" Value="Vertical" TargetName="StackPanel"/>
+                                            <Setter Property="Visibility" Value="Collapsed" TargetName="PathRightBottom"/>
+                                            <Setter Property="HorizontalAlignment" Value="Center" TargetName="ContentPresenterMain"/>
+                                        </Trigger>
+                                        <Trigger Property="hc:IconElement.Position" Value="Right">
+                                            <Setter Property="Visibility" Value="Collapsed" TargetName="PathLeftTop"/>
+                                            <Setter Property="VerticalAlignment" Value="Center" TargetName="ContentPresenterMain"/>
+                                        </Trigger>
+                                        <Trigger Property="hc:IconElement.Position" Value="Bottom">
+                                            <Setter Property="Orientation" Value="Vertical" TargetName="StackPanel"/>
+                                            <Setter Property="Visibility" Value="Collapsed" TargetName="PathLeftTop"/>
+                                            <Setter Property="HorizontalAlignment" Value="Center" TargetName="ContentPresenterMain"/>
+                                        </Trigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="hc:IconElement.Icon" Value="{ex:NotNull}"/>
+                                                <Condition Property="hc:IconElement.Position" Value="Left"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Margin" Value="6,0,0,0" TargetName="ContentPresenterMain"/>
+                                        </MultiTrigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="hc:IconElement.Icon" Value="{ex:NotNull}"/>
+                                                <Condition Property="hc:IconElement.Position" Value="Top"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Margin" Value="0,6,0,0" TargetName="ContentPresenterMain"/>
+                                        </MultiTrigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="hc:IconElement.Icon" Value="{ex:NotNull}"/>
+                                                <Condition Property="hc:IconElement.Position" Value="Right"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Margin" Value="0,0,6,0" TargetName="ContentPresenterMain"/>
+                                        </MultiTrigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="hc:IconElement.Icon" Value="{ex:NotNull}"/>
+                                                <Condition Property="hc:IconElement.Position" Value="Bottom"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Margin" Value="0,0,0,6" TargetName="ContentPresenterMain"/>
+                                        </MultiTrigger>
+                                        <!-- 微动效：悬停 accent 淡底 140ms 淡入 / 淡出 -->
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Trigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="hoverBg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.EnterActions>
+                                            <Trigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="hoverBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.ExitActions>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+
+                    <!-- v0.2：下拉按钮（排序 / 查看）悬停 → accent 12% 淡底、圆角 6 -->
+                    <Style x:Key="SplitButtonTransparent" BasedOn="{StaticResource SplitButtonBaseStyle}" TargetType="hc:SplitButton">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="hc:BorderElement.CornerRadius" Value="6"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+
+                    <!-- v0.2：「新建」主操作按钮 —— 强调色渐变底（accent 实底 + 斜向白色高光 + 底缘压暗）
+                         + 高对比前景（AccentForegroundBrush，按强调色亮度自动取白字 / 深字）
+                         + 悬停提亮 / 按下压暗（140ms 过渡）。模板结构沿用 SplitButtonBaseStyle（含下拉箭头与弹层）。 -->
+                    <Style x:Key="AccentSplitButtonStyle" TargetType="hc:SplitButton">
+                        <Setter Property="Height" Value="{StaticResource DefaultControlHeight}"/>
+                        <Setter Property="Padding" Value="{StaticResource DefaultControlPadding}"/>
+                        <Setter Property="FontSize" Value="{StaticResource TextFontSize}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                        <Setter Property="hc:BorderElement.CornerRadius" Value="6"/>
+                        <Setter Property="ToolTipService.InitialShowDelay" Value="300"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="hc:SplitButton">
+                                    <hc:SimplePanel x:Name="templateRoot">
+                                        <Border x:Name="accentBase" CornerRadius="6" Background="{DynamicResource PrimaryBrush}"/>
+                                        <!-- 斜向白色高光 → 透明：在 accent 实色上叠加玻璃高光（跟随强调色，无需动态渐变颜色） -->
+                                        <Border CornerRadius="6" IsHitTestVisible="False">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#30FFFFFF" Offset="0"/>
+                                                    <GradientStop Color="#00FFFFFF" Offset="0.55"/>
+                                                    <GradientStop Color="#18000000" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border x:Name="hoverGlow" CornerRadius="6" Background="#FFFFFFFF" Opacity="0" IsHitTestVisible="False"/>
+                                        <Border x:Name="pressedShade" CornerRadius="6" Background="#FF000000" Opacity="0" IsHitTestVisible="False"/>
+                                        <Border BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="{TemplateBinding Padding}">
+                                                    <Path x:Name="PathMain" Width="{TemplateBinding hc:IconElement.Width}" Height="{TemplateBinding hc:IconElement.Height}" Fill="{TemplateBinding Foreground}" SnapsToDevicePixels="True" Stretch="Uniform" Data="{TemplateBinding hc:IconElement.Icon}"/>
+                                                    <ContentPresenter x:Name="ContentPresenterMain" RecognizesAccessKey="True" VerticalAlignment="Center" Margin="6,0,0,0" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                </StackPanel>
+                                                <ToggleButton x:Name="PART_Arrow" Foreground="{TemplateBinding Foreground}" IsChecked="{Binding IsDropDownOpen, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Width="20" Margin="-6,0,0,0" Height="Auto" Padding="6,10,6,10" HorizontalContentAlignment="Left" Grid.Column="1" hc:IconSwitchElement.IconSelected="{StaticResource DownGeometry}" hc:IconElement.Icon="{StaticResource DownGeometry}">
+                                                    <ToggleButton.Style>
+                                                        <Style BasedOn="{StaticResource ToggleButtonIconTransparent}" TargetType="ToggleButton">
+                                                            <Style.Triggers>
+                                                                <Trigger Property="IsChecked" Value="True">
+                                                                    <Trigger.EnterActions>
+                                                                        <BeginStoryboard>
+                                                                            <Storyboard TargetProperty="Padding">
+                                                                                <ThicknessAnimation AutoReverse="True" From="6,10,6,10" To="6,14,6,10" Duration="0:0:0.2">
+                                                                                    <ThicknessAnimation.EasingFunction>
+                                                                                        <CubicEase EasingMode="EaseInOut"/>
+                                                                                    </ThicknessAnimation.EasingFunction>
+                                                                                </ThicknessAnimation>
+                                                                            </Storyboard>
+                                                                        </BeginStoryboard>
+                                                                    </Trigger.EnterActions>
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ToggleButton.Style>
+                                                </ToggleButton>
+                                            </Grid>
+                                        </Border>
+                                        <Popup x:Name="Popup" AllowsTransparency="true" StaysOpen="True" VerticalOffset="10" PopupAnimation="Fade" Placement="Bottom" hc:BlurPopup.Enabled="True">
+                                            <Border x:Name="dropDownBorder" MaxHeight="{TemplateBinding MaxDropDownHeight}" MinWidth="{Binding ActualWidth, ElementName=templateRoot}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource BackgroundBrush}">
+                                                <ScrollViewer Margin="0,4" x:Name="DropDownScrollViewer">
+                                                    <hc:SimplePanel RenderOptions.ClearTypeHint="Enabled">
+                                                        <Canvas HorizontalAlignment="Left" Height="0" VerticalAlignment="Top" Width="0">
+                                                            <Rectangle x:Name="opaqueRect" Height="{Binding ActualHeight, ElementName=dropDownBorder}" Width="{Binding ActualWidth, ElementName=dropDownBorder}"/>
+                                                        </Canvas>
+                                                        <ContentPresenter ContentSource="DropDownContent"/>
+                                                    </hc:SimplePanel>
+                                                </ScrollViewer>
+                                            </Border>
+                                        </Popup>
+                                    </hc:SimplePanel>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="Content" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" TargetName="ContentPresenterMain"/>
+                                        </Trigger>
+                                        <Trigger Property="hc:IconElement.Icon" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" TargetName="PathMain"/>
+                                            <Setter Property="Margin" Value="0" TargetName="ContentPresenterMain"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Trigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="hoverGlow" Storyboard.TargetProperty="Opacity" To="0.20" Duration="0:0:0.14"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.EnterActions>
+                                            <Trigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="hoverGlow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.ExitActions>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="pressedShade" Property="Opacity" Value="0.16"/>
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="templateRoot" Property="Opacity" Value="0.45"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+
+                    <!-- v0.2：透明切换按钮（地址栏路径展开箭头 / 搜索开关等）悬停 → accent 12% 淡底 -->
+                    <Style x:Key="ToggleButtonTransparent" BasedOn="{StaticResource ToggleButtonBaseStyle}" TargetType="ToggleButton">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="hc:BorderElement.CornerRadius" Value="6"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+
+                    <!-- v0.2：小号视图切换按钮 —— 圆角 6；悬停 accent 淡底；当前视图（IsChecked → IsEnabled=False）
+                         用 accent 淡底 + 强调描边明确标识 -->
+                    <Style x:Key="ToggleButtonSmallTransparent" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonTransparent}">
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Setter Property="Padding" Value="2"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <hc:SimplePanel>
+                                        <Border BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" CornerRadius="6">
+                                            <ContentPresenter x:Name="ContentPresenterMain" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                        </Border>
+                                    </hc:SimplePanel>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentEdgeBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Opacity" Value=".6"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentEdgeBrush}"/>
+                                <Setter Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+
+                    <!-- v0.2（细节排版）：列头 —— 字号 12、次级色、底部 1px 细分隔线、悬停 accent 淡底 -->
+                    <Style TargetType="GridViewColumnHeader">
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+                        <Setter Property="FontSize" Value="12"/>
+                        <Setter Property="Padding" Value="12,6,12,7"/>
+                        <Setter Property="MinHeight" Value="28"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="GridViewColumnHeader">
+                                    <hc:SimplePanel SnapsToDevicePixels="true">
+                                        <Border x:Name="HeaderBorder" CornerRadius="4" Background="Transparent" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                                            <ContentPresenter x:Name="HeaderContent" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                        </Border>
+                                        <Canvas>
+                                            <Thumb x:Name="PART_HeaderGripper" Style="{StaticResource GridViewColumnHeaderGripper}"/>
+                                        </Canvas>
+                                    </hc:SimplePanel>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger SourceName="HeaderBorder" Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource AccentFaintBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+
+                    <Style x:Key="CreateMenuItemContainerStyle" TargetType="MenuItem" 
+                           BasedOn="{StaticResource MenuItemBaseStyle}">
+                        <Setter Property="Icon" Value="{Binding Icon}"/>
+                        <Setter Property="Header" Value="{Binding Description}"/>
+                        <Setter Property="CommandParameter" Value="{Binding}"/>
+                    </Style>
+
+                    <c:Boolean2ObjectConverter x:Key="IsAscending2ImageSourceConverter" 
+                                               TrueValue="{DynamicResource SortAscendingDrawingImage}"
+                                               FalseValue="{DynamicResource SortDescendingDrawingImage}"/>
+
+                    <c:DictionaryConverter x:Key="ViewIndex2ImageSourceConverter">
+                        <c:DictionaryConverter.Items>
+                            <c:DependencyKeyValuePair Key="{x:Static e:ViewSortGroup.LargeIcons}" Value="{DynamicResource LargeIconsDrawingImage}"/>
+                            <c:DependencyKeyValuePair Key="{x:Static e:ViewSortGroup.MediumIcons}" Value="{DynamicResource MediumIconsDrawingImage}"/>
+                            <c:DependencyKeyValuePair Key="{x:Static e:ViewSortGroup.SmallIcons}" Value="{DynamicResource SmallIconsDrawingImage}"/>
+                            <c:DependencyKeyValuePair Key="{x:Static e:ViewSortGroup.List}" Value="{DynamicResource ListDrawingImage}"/>
+                            <c:DependencyKeyValuePair Key="{x:Static e:ViewSortGroup.Details}" Value="{DynamicResource DetailsDrawingImage}"/>
+                            <c:DependencyKeyValuePair Key="{x:Static e:ViewSortGroup.Tiles}" Value="{DynamicResource TilesDrawingImage}"/>
+                            <c:DependencyKeyValuePair Key="{x:Static e:ViewSortGroup.Content}" Value="{DynamicResource ContentDrawingImage}"/>
+                        </c:DictionaryConverter.Items>
+                    </c:DictionaryConverter>
+                </ResourceDictionary>
+
+                <ResourceDictionary Source="Views/Controls/CustomControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

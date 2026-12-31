@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<nlog xmlns="http://www.nlog-project.org/schemas/NLog.xsd"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      autoReload="false"
+      throwExceptions="false"
+      internalLogLevel="Off">
+
+  <!--
+    日志配置（性能优化）：
+    1) keepFileOpen=true —— 原为 false，导致每次写日志都打开/关闭文件句柄（高频日志时磁盘 IO 显著）；
+       改用 keepFileOpen 并开启并发写入，句柄常驻、写入走缓冲。
+    2) 文件目标不再静默丢弃：配置归档上限，防止 Logs 目录无限增长。
+    3) 最低级别设为 Info：Debug 级日志（含逐项图标加载等高频输出）默认不落盘，
+       排查问题时可临时把 minlevel 改为 Debug。
+    4) 控制台目标默认关闭：仅在 Debug 构建或需要时打开（写控制台会显著拖慢 GUI 程序）。
+       如需开启，把下面 logConsole 规则的 minlevel 由 Off 改为 Debug。
+  -->
+
+  <targets>
+    <!-- 文件日志：按天分文件，单文件上限 8MB，最多保留 7 个归档 -->
+    <target name="logFile" xsi:type="File"
+            fileName="${gdc:item=LogPath}/${shortdate}.txt"
+            layout="${longdate} ${level} | ${message} ${onexception:${exception:format=message} ${newline} ${stacktrace}${newline}"
+            concurrentWrites="true"
+            keepFileOpen="true"
+            archiveAboveSize="8388608"
+            maxArchiveFiles="7"
+            encoding="utf-8" />
+    <!-- 控制台日志：默认不输出（GUI 程序无需控制台，输出会拖慢主线程） -->
+    <target name="logConsole" xsi:type="ColoredConsole"
+            layout="${longdate} ${level} | ${message} ${onexception:${exception:format=message} ${newline} ${stacktrace}${newline}" />
+  </targets>
+
+  <rules>
+    <logger name="*" minlevel="Info" writeTo="logFile" />
+    <logger name="*" minlevel="Off" writeTo="logConsole" />
+  </rules>
+</nlog>

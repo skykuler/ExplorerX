@@ -1,0 +1,74 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:o="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+
+    <SolidColorBrush x:Key="LightPrimaryBrush" o:Freeze="True" Color="{DynamicResource LightPrimaryColor}"/>
+    <SolidColorBrush x:Key="PrimaryBrush" o:Freeze="True" Color="{DynamicResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="DarkPrimaryBrush" o:Freeze="True" Color="{DynamicResource DarkPrimaryColor}"/>
+
+    <SolidColorBrush x:Key="LightSelectBrush" o:Freeze="True" Color="{DynamicResource LightSelectColor}"/>
+    <SolidColorBrush x:Key="SelectBrush" o:Freeze="True" Color="{DynamicResource SelectColor}"/>
+    <SolidColorBrush x:Key="DarkSelectBrush" o:Freeze="True" Color="{DynamicResource DarkSelectColor}"/>
+
+    <SolidColorBrush x:Key="PrimaryTextBrush" o:Freeze="True" Color="{DynamicResource PrimaryTextColor}"/>
+    <SolidColorBrush x:Key="SecondaryTextBrush" o:Freeze="True" Color="{DynamicResource SecondaryTextColor}"/>
+    <SolidColorBrush x:Key="ThirdlyTextBrush" o:Freeze="True" Color="{DynamicResource ThirdlyTextColor}"/>
+    <SolidColorBrush x:Key="ReverseTextBrush" o:Freeze="True" Color="{DynamicResource ReverseTextColor}"/>
+    <SolidColorBrush x:Key="TextIconBrush" o:Freeze="True" Color="{DynamicResource TextIconColor}"/>
+
+    <SolidColorBrush x:Key="BorderBrush" o:Freeze="True" Color="{DynamicResource BorderColor}"/>
+    <SolidColorBrush x:Key="SecondaryBorderBrush" o:Freeze="True" Color="{DynamicResource SecondaryBorderColor}"/>
+    <SolidColorBrush x:Key="BackgroundBrush" o:Freeze="True" Color="{DynamicResource BackgroundColor}"/>
+    <SolidColorBrush x:Key="RegionBrush" o:Freeze="True" Color="{DynamicResource RegionColor}"/>
+    <SolidColorBrush x:Key="SecondaryRegionBrush" o:Freeze="True" Color="{DynamicResource SecondaryRegionColor}"/>
+    <SolidColorBrush x:Key="ThirdlyRegionBrush" o:Freeze="True" Color="{DynamicResource ThirdlyRegionColor}"/>
+    <LinearGradientBrush x:Key="TitleBrush" o:Freeze="True" EndPoint="1,0" StartPoint="0,0">
+        <GradientStop Color="{DynamicResource TitleColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource SecondaryTitleColor}" Offset="1"/>
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="DefaultBrush" o:Freeze="True" Color="{DynamicResource DefaultColor}"/>
+    <SolidColorBrush x:Key="DarkDefaultBrush" o:Freeze="True" Color="{DynamicResource DarkDefaultColor}"/>
+
+    <SolidColorBrush x:Key="WindowBackgroundBrush" o:Freeze="True" Color="{DynamicResource WindowBackgroundColor}"/>
+
+    <SolidColorBrush x:Key="LightDangerBrush" o:Freeze="True" Color="{DynamicResource LightDangerColor}"/>
+    <LinearGradientBrush x:Key="DangerBrush" o:Freeze="True" EndPoint="1,0" StartPoint="0,0">
+        <GradientStop Color="{DynamicResource DangerColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource DarkDangerColor}" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DarkDangerBrush" o:Freeze="True" Color="{DynamicResource DarkDangerColor}"/>
+
+    <SolidColorBrush x:Key="LightWarningBrush" o:Freeze="True" Color="{DynamicResource LightWarningColor}"/>
+    <LinearGradientBrush x:Key="WarningBrush" o:Freeze="True" EndPoint="1,0" StartPoint="0,0">
+        <GradientStop Color="{DynamicResource WarningColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource DarkWarningColor}" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DarkWarningBrush" o:Freeze="True" Color="{DynamicResource DarkWarningColor}"/>
+
+    <SolidColorBrush x:Key="LightInfoBrush" o:Freeze="True" Color="{DynamicResource LightInfoColor}"/>
+    <LinearGradientBrush x:Key="InfoBrush" o:Freeze="True" EndPoint="1,0" StartPoint="0,0">
+        <GradientStop Color="{DynamicResource InfoColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource DarkInfoColor}" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DarkInfoBrush" o:Freeze="True" Color="{DynamicResource DarkInfoColor}"/>
+
+    <SolidColorBrush x:Key="LightSuccessBrush" o:Freeze="True" Color="{DynamicResource LightSuccessColor}"/>
+    <LinearGradientBrush x:Key="SuccessBrush" o:Freeze="True" EndPoint="1,0" StartPoint="0,0">
+        <GradientStop Color="{DynamicResource SuccessColor}" Offset="0"/>
+        <GradientStop Color="{DynamicResource DarkSuccessColor}" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DarkSuccessBrush" o:Freeze="True" Color="{DynamicResource DarkSuccessColor}"/>
+
+    <SolidColorBrush x:Key="AccentBrush" o:Freeze="True" Color="{DynamicResource AccentColor}"/>
+    <SolidColorBrush x:Key="DarkAccentBrush" o:Freeze="True" Color="{DynamicResource DarkAccentColor}"/>
+    <!-- v0.2：强调色衍生画刷（半透明淡底 / 强调边 / 高对比前景），由 App.ChangeTheme 随强调色同步 -->
+    <SolidColorBrush x:Key="AccentSoftBrush" o:Freeze="True" Color="{DynamicResource AccentSoftColor}"/>
+    <SolidColorBrush x:Key="AccentFaintBrush" o:Freeze="True" Color="{DynamicResource AccentFaintColor}"/>
+    <SolidColorBrush x:Key="AccentEdgeBrush" o:Freeze="True" Color="{DynamicResource AccentEdgeColor}"/>
+    <SolidColorBrush x:Key="AccentForegroundBrush" o:Freeze="True" Color="{DynamicResource AccentForegroundColor}"/>
+
+    <SolidColorBrush x:Key="DarkMaskBrush" o:Freeze="True" Color="{DynamicResource DarkMaskColor}"/>
+    <SolidColorBrush x:Key="DarkOpacityBrush" o:Freeze="True" Color="{DynamicResource DarkOpacityColor}"/>
+
+</ResourceDictionary>
