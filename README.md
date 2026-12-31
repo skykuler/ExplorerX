@@ -5,7 +5,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-blue)](README.md)
 
 > 一款快速、多标签、现代化的 Windows 文件管理器。
-> 本项目 fork 自 [DearVa/ExplorerX](https://github.com/DearVa/ExplorerX)（MIT License），在其基础上进行了大规模的性能修复、渲染优化与界面现代化改造。
+> 本项目 fork 自 [DearVa/ExplorerEx](https://github.com/DearVa/ExplorerEx)（MIT License），在其基础上进行了大规模的性能修复、渲染优化与界面现代化改造。
 
 <p align="center"><i>（此处放一张你自己的截图：主窗口浅色 / 深色主题）</i></p>
 
@@ -24,7 +24,7 @@ ExplorerX 是一个用 **C# / WPF / .NET 8** 编写的 Windows 桌面文件管�
 
 ## 本 fork 相对上游的增强
 
-> 上游最后公开版本为 1.3.x；本仓库在 1.3.9 源码基础上持续迭代（v1.2.x → v1.4.x），并推出界面现代化改版（v0.1 → v0.4）。
+> 上游 [DearVa/ExplorerEx](https://github.com/DearVa/ExplorerEx) 已归档（MIT）；本仓库在其 1.3.9 源码基础上持续迭代（v1.2.x → v1.4.x），并推出界面现代化改版（v0.1 → v0.4）。
 
 ### 稳定性与性能（一轮 75 项的全量代码审计修复）
 - COM 生命周期修复：右键菜单不再慢性泄漏 Shell COM 引用计数
@@ -99,12 +99,12 @@ Assets/               图标与默认配置
 
 ## 许可证
 
-本项目基于 **MIT License** 发布（继承自上游 [DearVa/ExplorerX](https://github.com/DearVa/ExplorerX)）。
+本项目基于 **MIT License** 发布（继承自上游 [DearVa/ExplorerEx](https://github.com/DearVa/ExplorerEx)）。
 使用到的第三方组件及其许可证见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
 ## 致谢
 
-- [DearVa/ExplorerX](https://github.com/DearVa/ExplorerX) —— 上游项目
+- [DearVa/ExplorerEx](https://github.com/DearVa/ExplorerEx) —— 上游项目（MIT，已归档）
 - [HandyControl](https://github.com/HandyOrg/HandyControl) —— WPF 控件库
 - [DotNetProjects.SVGImage](https://github.com/dotnetprojects/SVGImage) —— SVG 渲染
 - Windows 11 Fluent Design —— 界面设计参考

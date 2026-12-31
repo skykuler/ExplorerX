@@ -7,8 +7,8 @@
 
 ## 内嵌源码（随本仓库一起分发）
 
-### 1. ExplorerX（上游项目）
-- 来源：https://github.com/DearVa/ExplorerX
+### 1. ExplorerEx（上游项目，本仓库 fork 后更名为 ExplorerX）
+- 来源：https://github.com/DearVa/ExplorerEx
 - 许可证：MIT License
 - 版权：Copyright (c) 2022 Dear.Va
 - 说明：本仓库为上游的 fork 深度定制版；上游 LICENSE 全文保留于本仓库根目录 `LICENSE` 文件。
